@@ -54,7 +54,11 @@ jobs:
         working-directory: build/android
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
-          ./gradlew assembleRelease --no-daemon --stacktrace
+          for i in 1 2 3; do
+            ./gradlew assembleRelease --no-daemon --stacktrace && exit 0
+            echo "Échec (tentative $i), nouvel essai dans 60 s…"; sleep 60
+          done
+          exit 1
 
       - name: Aligner et signer
         run: |
